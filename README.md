@@ -10,6 +10,10 @@ Everything lives in [`lib/content.ts`](lib/content.ts):
 - `projects`: one entry per case study. Set `areas` (`software`, `data`, `operations`), `status` (`live`, `demo`, `dev`, `practice`) and, for projects in development, `updated` and a `log` of milestones. Each new project also needs an `art` kind in `components/visuals.tsx` or a screenshot.
 - `skillGroups`, `focusAreas`, `moreProjects`: tools, the three role cards and smaller repositories.
 
+## CV
+
+The downloadable CV is generated from [`cv/resume.html`](cv/resume.html). Edit it, then run `npm run cv` to rebuild `public/daniel-burgoa-resume.pdf` (needs Chrome; set `CHROME_PATH` if it is not in the default macOS location).
+
 ## Scripts
 
 ```sh
@@ -24,4 +28,3 @@ If Playwright's browsers are not installed, run the tests with your own Chrome: 
 ## Pending
 
 - Add a blog functionality to keep the site up-to-date with all my updates.
-- Update the CV PDF in `public/` so it matches the portfolio (Lotus, Qualy, CRM and data work).
