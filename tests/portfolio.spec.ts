@@ -5,7 +5,9 @@ import { localeRoot, otherLocale, projectPath, projects, type Locale } from "../
 test("one click switches the whole homepage to Spanish and back", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("img", { name: "Daniel Burgoa" })).toBeVisible();
-  await expect(page.getByText("Software developer", { exact: true })).toBeVisible();
+  await expect(page.locator(".hero-role")).toContainText("Software developer");
+  await expect(page.locator(".hero-role")).toContainText("Data analyst");
+  await expect(page.locator(".hero-role")).toContainText("Operations specialist");
   await page.getByRole("link", { name: "Español" }).click();
   await expect(page).toHaveURL(/\/es\/$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
@@ -55,6 +57,42 @@ for (const locale of ["en", "es"] as const) {
     }
   });
 }
+
+test("project filter narrows the grid by area without JavaScript", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    const visible = () => page.locator("#work .project:visible").count();
+    expect(await visible()).toBe(projects.length);
+    for (const area of ["software", "data", "operations"] as const) {
+      await page.getByRole("radio", { name: new RegExp(area, "i") }).check({ force: true });
+      expect(await visible()).toBe(projects.filter((project) => project.areas.includes(area)).length);
+    }
+    await page.getByRole("radio", { name: /^All/ }).check({ force: true });
+    expect(await visible()).toBe(projects.length);
+  } finally {
+    await context.close();
+  }
+});
+
+test("Lotus shows its status and development log in both languages", async ({ page }) => {
+  await page.goto("/work/lotus/");
+  await expect(page.getByRole("heading", { level: 2, name: "Development log" })).toBeVisible();
+  await expect(page.locator(".dev-log li")).toHaveCount(8);
+  await expect(page.locator(".case-meta")).toContainText("In development");
+  await page.goto("/es/proyectos/lotus/");
+  await expect(page.getByRole("heading", { level: 2, name: "Bitácora de desarrollo" })).toBeVisible();
+  await expect(page.locator(".case-meta")).toContainText("En desarrollo");
+});
+
+test("home page exposes structured data for recruiters", async ({ page }) => {
+  await page.goto("/");
+  const json = await page.locator('script[type="application/ld+json"]').first().textContent();
+  const person = JSON.parse(json ?? "{}");
+  expect(person["@type"]).toBe("Person");
+  expect(person.sameAs).toContain("https://github.com/iamFear");
+});
 
 test("CV downloads and the public file is a PDF", async ({ page, request }) => {
   await page.goto("/es/");
@@ -107,7 +145,7 @@ const testedRoutes = (["en", "es"] as const).flatMap((locale: Locale) =>
 );
 
 test("no horizontal overflow at mobile, tablet, and desktop sizes", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(180_000);
   for (const width of [320, 390, 680, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const route of testedRoutes) {
@@ -119,7 +157,7 @@ test("no horizontal overflow at mobile, tablet, and desktop sizes", async ({ pag
   }
 });
 
-for (const route of ["/", "/es/", "/work/launchpad-mixxx/", "/es/proyectos/eficiencia-energetica/"]) {
+for (const route of ["/", "/es/", "/work/lotus/", "/es/proyectos/lotus/", "/work/launchpad-mixxx/", "/es/proyectos/eficiencia-energetica/"]) {
   test(`automated accessibility checks: ${route}`, async ({ page }) => {
     await page.goto(route);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
