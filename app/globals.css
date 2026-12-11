@@ -169,6 +169,7 @@ ul, ol { padding: 0; }
 .status-dev i { background: var(--violet); box-shadow: 0 0 0 3px #ae7cff35; }
 .status-demo i { background: #f0c27a; }
 .status-practice i { background: #8fb7e8; }
+.status-paused i { background: #e58f8f; }
 .updated { color: var(--muted); font-size: .78rem; }
 
 .more { margin-top: clamp(2.8rem, 6vw, 5rem); border-top: 1px solid var(--line); padding-top: 1.6rem; }

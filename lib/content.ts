@@ -1,6 +1,6 @@
 export type Locale = "en" | "es";
 export type Area = "software" | "data" | "operations";
-export type Status = "live" | "demo" | "dev" | "practice";
+export type Status = "live" | "demo" | "dev" | "practice" | "paused";
 
 export const profile = {
   name: "Daniel Burgoa",
@@ -33,7 +33,7 @@ export const copy = {
     workIntro: "Client sites, products in development, internal tools, data analysis and automation. Filter by the area you are hiring for.",
     filterLabel: "Filter projects by area", all: "All",
     areaNames: { software: "Software", data: "Data", operations: "Operations" },
-    statusNames: { live: "Live", demo: "Demo", dev: "In development", practice: "Practice" },
+    statusNames: { live: "Live", demo: "Demo", dev: "In development", practice: "Practice", paused: "Paused" },
     statusLabel: "Status", updatedLabel: "Last updated",
     logTitle: "Development log", logNext: "Next",
     allRepos: "All repositories",
@@ -92,7 +92,7 @@ export const copy = {
     workIntro: "Sitios para clientes, productos en desarrollo, herramientas internas, análisis de datos y automatización. Filtra por el área que buscas.",
     filterLabel: "Filtrar proyectos por área", all: "Todos",
     areaNames: { software: "Software", data: "Datos", operations: "Operaciones" },
-    statusNames: { live: "En línea", demo: "Demo", dev: "En desarrollo", practice: "Práctica" },
+    statusNames: { live: "En línea", demo: "Demo", dev: "En desarrollo", practice: "Práctica", paused: "En pausa" },
     statusLabel: "Estado", updatedLabel: "Última actualización",
     logTitle: "Bitácora de desarrollo", logNext: "Siguiente",
     allRepos: "Todos los repositorios",
@@ -277,22 +277,22 @@ export const projects: readonly Project[] = [
     },
   },
   {
-    slug: "qualy", art: "qualy", repo: `${profile.github}/qualy-app`, live: "https://qualy-app-demo.vercel.app/",
-    stack: ["Next.js", "TypeScript", "PostgreSQL", "Supabase", "Playwright"], areas: ["software"], status: "demo",
+    slug: "qualy", art: "qualy", repo: `${profile.github}/qualy-app`,
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Supabase", "Playwright"], areas: ["software"], status: "paused",
     en: {
       title: "Qualy", category: "Web application · Personal product",
-      blurb: "A private workout and habit tracker: a daily agenda, workout sessions with sets, reps and rest timers, fixed and counter habits, and a weekly summary, in English and Spanish.",
+      blurb: "Currently offline: the demo is paused because its Supabase plan lapsed. A private workout and habit tracker: a daily agenda, workout sessions with sets, reps and rest timers, fixed and counter habits, and a weekly summary, in English and Spanish.",
       problem: "Most trackers split workouts and habits across separate apps. I wanted one daily view showing what is scheduled, when to train and which habits are still unlogged.",
       build: "Next.js App Router and strict TypeScript, with PostgreSQL on Supabase through Postgres.js. Passwords are hashed with scrypt, session tokens are stored hashed, cookies are HttpOnly and SameSite=Strict, and every query is scoped to the verified account. Counter updates run inside a transaction so simultaneous increments are not lost. The repository includes a CI workflow, Playwright tests, a written project constitution and a visual identity guide.",
-      result: "A deployed demo where you can create an account, schedule sessions, start a rest timer, log habits and review your week. Dates follow Bogotá’s time zone, and the interface switches between English and Spanish.",
+      result: "The demo is paused for now because its Supabase subscription lapsed, so the live site does not work until the database is reactivated; the code and documentation are all in the repository. When running, you can create an account, schedule sessions, start a rest timer, log habits and review your week. Dates follow Bogotá’s time zone, and the interface switches between English and Spanish.",
       proof: { value: "ES · EN", label: "bilingual interface, data private to each account" },
     },
     es: {
       title: "Qualy", category: "Aplicación web · Producto personal",
-      blurb: "Una agenda privada de entrenamientos y hábitos: vista diaria, sesiones con series, repeticiones y temporizador de descanso, hábitos fijos y con contador, y un resumen semanal, en español e inglés.",
+      blurb: "Fuera de línea por ahora: la demo está en pausa porque venció su plan de Supabase. Una agenda privada de entrenamientos y hábitos: vista diaria, sesiones con series, repeticiones y temporizador de descanso, hábitos fijos y con contador, y un resumen semanal, en español e inglés.",
       problem: "La mayoría de las apps separan entrenamientos y hábitos. Quería una sola vista diaria con lo que está programado, a qué hora entrenar y qué hábitos faltan por registrar.",
       build: "App Router de Next.js y TypeScript estricto, con PostgreSQL en Supabase mediante Postgres.js. Las contraseñas se guardan con scrypt, los tokens de sesión se almacenan como hash, las cookies son HttpOnly y SameSite=Strict, y cada consulta se limita a la cuenta verificada. Los contadores se actualizan dentro de una transacción para no perder incrementos simultáneos. El repositorio incluye un flujo de CI, pruebas con Playwright, una constitución del proyecto y una guía de identidad visual.",
-      result: "Una demo publicada donde puedes crear una cuenta, programar sesiones, usar el temporizador de descanso, registrar hábitos y revisar tu semana. Las fechas siguen la zona horaria de Bogotá y la interfaz cambia entre español e inglés.",
+      result: "La demo está en pausa porque venció su suscripción de Supabase, así que el sitio no funciona hasta reactivar la base de datos; el código y la documentación están completos en el repositorio. Cuando está activa, puedes crear una cuenta, programar sesiones, usar el temporizador de descanso, registrar hábitos y revisar tu semana. Las fechas siguen la zona horaria de Bogotá y la interfaz cambia entre español e inglés.",
       proof: { value: "ES · EN", label: "interfaz bilingüe, datos privados por cuenta" },
     },
   },
