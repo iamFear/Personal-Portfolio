@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { copy, localeRoot, otherLocale, profile, projectPath, projects, skillGroups, type Locale, type Project } from "../lib/content";
+import { copy, focusAreas, localeRoot, moreProjects, otherLocale, profile, projectPath, projects, skillGroups, type Area, type Locale, type Project } from "../lib/content";
 import { Icon, Mark, ProjectArt } from "./visuals";
 import { MidiStudy } from "./midi-study";
 import { PortraitField } from "./portrait-field";
@@ -12,6 +12,15 @@ function Resume({ locale, variant = "text-link" }: { locale: Locale; variant?: s
     {t.cv} <Icon name="download" />
   </a>;
 }
+
+const dateFormat = (locale: Locale, iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale === "en" ? "en-US" : "es-CO", { dateStyle: "long", timeZone: "UTC" });
+
+function Status({ locale, status }: { locale: Locale; status: Project["status"] }) {
+  return <span className={`status status-${status}`}><i aria-hidden="true" />{copy[locale].statusNames[status]}</span>;
+}
+
+const projectTitle = (locale: Locale, slug: string) => projects.find((project) => project.slug === slug)![locale].title;
 
 function Header({ locale, switchTo }: { locale: Locale; switchTo: string }) {
   const t = copy[locale];
@@ -44,7 +53,10 @@ function Footer({ locale }: { locale: Locale }) {
         <h2 className="contact-title">{t.contactTitle}</h2>
         <div className="contact-copy">
           <p>{t.contactBody}</p>
-          <a className="button button-contact" href={profile.linkedin}>{t.linkedin} <Icon name="external" /></a>
+          <div className="contact-actions">
+            <a className="button button-contact" href={profile.linkedin}>{t.linkedin} <Icon name="external" /></a>
+            <a className="button button-outline" href={`mailto:${profile.email}`}>{t.emailMe} <Icon name="mail" /></a>
+          </div>
         </div>
       </div>
       <div className="footer-bar">
@@ -66,7 +78,7 @@ function Hero({ locale }: { locale: Locale }) {
       <div className="hero">
         <div className="hero-copy">
           <h1 id="name" className="display-name"><span>Daniel</span>{" "}<span>Burgoa<span className="name-dot" aria-hidden="true">.</span></span></h1>
-          <p className="hero-role">{t.role}</p>
+          <p className="hero-role">{t.roles.map((role, index) => <span key={role}>{role}{index < t.roles.length - 1 ? <i aria-hidden="true"> · </i> : null}</span>)}</p>
           <p className="hero-intro">{t.intro}</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#work">{t.viewWork} <Icon name="down" /></a>
@@ -89,23 +101,47 @@ function Hero({ locale }: { locale: Locale }) {
       <div className="hero-rail">
         <p className="availability"><span aria-hidden="true" />{t.availability}</p>
         <p className="location"><Icon name="pin" /> {t.location}</p>
-        <a className="rail-link" href="https://www.astodev.com/nosotros/">{t.founder} <Icon name="external" /></a>
+        <a className="rail-link" href={profile.company}>{t.founder} <Icon name="external" /></a>
       </div>
+    </div>
+  </section>;
+}
+
+const areas: readonly Area[] = ["software", "data", "operations"];
+
+function Focus({ locale }: { locale: Locale }) {
+  const t = copy[locale];
+  return <section className="focus wrap" id="focus" aria-labelledby="focus-title">
+    <div className="section-heading"><div><h2 id="focus-title">{t.focusTitle}</h2><p>{t.focusIntro}</p></div></div>
+    <div className="focus-grid">
+      {focusAreas.map((area) => <article className="focus-card" key={area.key}>
+        <p className="focus-count" aria-hidden="true">{String(focusAreas.indexOf(area) + 1).padStart(2, "0")}</p>
+        <h3>{area[locale].title}</h3>
+        <p>{area[locale].body}</p>
+        <p className="focus-label">{t.seeProject}</p>
+        <ul>{area.slugs.map((slug) => <li key={slug}><Link href={projectPath(locale, slug)}>{projectTitle(locale, slug)} <Icon name="right" /></Link></li>)}</ul>
+      </article>)}
     </div>
   </section>;
 }
 
 function Work({ locale }: { locale: Locale }) {
   const t = copy[locale];
+  const count = (area: Area) => projects.filter((project) => project.areas.includes(area)).length;
   return <section className="work wrap" id="work" aria-labelledby="work-title">
     <div className="section-heading">
       <div><h2 id="work-title">{t.selected}</h2><p>{t.workIntro}</p></div>
       <a className="text-link github-link" href={profile.github}>{t.allRepos} <Icon name="external" /></a>
     </div>
+    <fieldset className="work-filter">
+      <legend>{t.filterLabel}</legend>
+      <label><input type="radio" name="area" value="all" defaultChecked /><span>{t.all} <small>{projects.length}</small></span></label>
+      {areas.map((area) => <label key={area}><input type="radio" name="area" value={area} /><span>{t.areaNames[area]} <small>{count(area)}</small></span></label>)}
+    </fieldset>
     <div className="project-grid">
       {projects.map((project, index) => {
         const d = project[locale];
-        return <article className={`project project-${project.art}${project.live ? " project-feature" : ""}`} key={project.slug}>
+        return <article className={`project project-${project.art}${project.featured ? " project-feature" : ""}`} data-areas={project.areas.join(" ")} key={project.slug}>
           <Link className="project-link" href={projectPath(locale, project.slug)}>
             <ProjectPreview project={project} />
             <div className="project-copy">
@@ -115,10 +151,22 @@ function Work({ locale }: { locale: Locale }) {
               </div>
               <div className="project-meta"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><p className="category">{d.category}</p></div>
               <p className="project-summary">{d.blurb}</p>
+              <div className="project-foot">
+                <Status locale={locale} status={project.status} />
+                {project.updated ? <span className="updated">{t.updatedLabel}: {dateFormat(locale, project.updated)}</span> : null}
+              </div>
             </div>
           </Link>
         </article>;
       })}
+    </div>
+    <div className="more">
+      <h3>{t.moreTitle}</h3>
+      <p>{t.moreIntro}</p>
+      <ul>{moreProjects.map((item) => <li key={item.name}>
+        <a className="text-link" href={item.repo}>{item.name} <Icon name="external" /></a>
+        <span>{item[locale]}</span>
+      </li>)}</ul>
     </div>
   </section>;
 }
@@ -126,7 +174,7 @@ function Work({ locale }: { locale: Locale }) {
 function ProjectPreview({ project }: { project: Project }) {
   return <div className="project-plate">
     <div className="project-artwork">{project.art === "energy"
-      ? <Image unoptimized className="project-art project-screenshot" src="/media/eea-project.webp" alt="" width={1280} height={820} />
+      ? <Image unoptimized loading="lazy" decoding="async" className="project-art project-screenshot" src="/media/eea-project.webp" alt="" width={1280} height={820} />
       : <ProjectArt kind={project.art} />}</div>
   </div>;
 }
@@ -142,16 +190,17 @@ function Experience({ locale }: { locale: Locale }) {
         <ol className="timeline">
           {t.jobs.map((job) => <li key={job.company}>
             <p className="job-date">{job.time}</p>
-            <h3>{job.company === "Astodev" ? <a href="https://www.astodev.com/nosotros/">{job.company} <Icon name="external" /></a> : job.company}</h3>
+            <h3>{job.company === "Astodev" ? <a href={profile.company}>{job.company} <Icon name="external" /></a> : job.company}</h3>
             <p className="job-role">{job.role}</p>
             <p className="job-body">{job.body}</p>
+            <ul className="job-points">{job.points.map((point) => <li key={point}>{point}</li>)}</ul>
           </li>)}
         </ol>
         <div className="credentials">
           <div>
             <h3>{t.stackTitle}</h3>
             <dl className="skill-list">{skillGroups.map((group) => <div key={group.en}>
-              <dt>{group[locale]}</dt><dd>{group.items.join(", ")}</dd>
+              <dt>{group[locale]}</dt><dd>{("itemsEs" in group && locale === "es" ? group.itemsEs : group.items).join(", ")}</dd>
             </div>)}</dl>
           </div>
           <div>
@@ -164,11 +213,28 @@ function Experience({ locale }: { locale: Locale }) {
   </section>;
 }
 
+function personSchema(locale: Locale) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    jobTitle: copy[locale].roles.join(" · "),
+    description: copy[locale].meta,
+    email: `mailto:${profile.email}`,
+    address: { "@type": "PostalAddress", addressLocality: "Medellín", addressCountry: "CO" },
+    worksFor: { "@type": "Organization", name: "Astodev", url: "https://www.astodev.com" },
+    sameAs: [profile.github, profile.linkedin],
+    knowsAbout: ["Web development", "TypeScript", "React", "Next.js", "Python", "SQL", "Data analysis", "E-commerce operations", "Business automation"],
+  };
+}
+
 export function Portfolio({ locale }: { locale: Locale }) {
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema(locale)) }} />
     <Header locale={locale} switchTo={localeRoot(otherLocale(locale))} />
     <main id="content" tabIndex={-1}>
       <Hero locale={locale} />
+      <Focus locale={locale} />
       <Work locale={locale} />
       <Experience locale={locale} />
       <PortfolioMotion />
@@ -205,6 +271,11 @@ export function CaseStudy({ locale, project }: { locale: Locale; project: Projec
       <div className="case-body">
         <aside className="case-facts">
           <p className="proof-value">{d.proof.value}</p><p className="proof-label">{d.proof.label}</p>
+          <dl className="case-meta">
+            <div><dt>{t.statusLabel}</dt><dd><Status locale={locale} status={project.status} /></dd></div>
+            {project.updated ? <div><dt>{t.updatedLabel}</dt><dd>{dateFormat(locale, project.updated)}</dd></div> : null}
+            <div><dt>{t.focusTitle}</dt><dd>{project.areas.map((area) => t.areaNames[area]).join(" · ")}</dd></div>
+          </dl>
           <ul className="stack-tags" aria-label={t.stackTitle}>{project.stack.map((tech) => <li key={tech}>{tech === "AI agents" && locale === "es" ? "Agentes de IA" : tech}</li>)}</ul>
         </aside>
         <div className="case-narrative">
@@ -212,6 +283,9 @@ export function CaseStudy({ locale, project }: { locale: Locale; project: Projec
           <section><h2>{t.build}</h2><p>{d.build}</p></section>
           {project.art === "mixxx" ? <MidiStudy locale={locale} /> : null}
           <section><h2>{t.result}</h2><p>{d.result}</p></section>
+          {project.log ? <section className="dev-log"><h2>{t.logTitle}</h2>
+            <ol>{project.log.map((entry) => <li key={entry.en}><time>{entry.when[locale]}</time><p>{entry[locale]}</p></li>)}</ol>
+          </section> : null}
         </div>
       </div>
       <Link className="next-project" href={projectPath(locale, next.slug)}>
