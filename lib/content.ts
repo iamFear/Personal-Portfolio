@@ -436,7 +436,8 @@ export const projects: readonly Project[] = [
 
 export const skillGroups = [
   { en: "Software", es: "Software", items: ["TypeScript", "JavaScript", "React", "Next.js", "Astro", "Vite", "Node.js", "HTML & CSS", "GSAP", "Playwright", "Java"] },
-  { en: "Data & back end", es: "Datos y back end", items: ["Python", "SQL", "PostgreSQL", "Supabase (Auth, RLS)", "Linear regression", "Recharts", "CSV analysis"] },
+  { en: "Data & back end", es: "Datos y back end", items: ["Excel", "Google Sheets", "Data visualization", "Python", "SQL", "PostgreSQL", "Supabase (Auth, RLS)", "Linear regression", "Recharts", "CSV analysis"],
+    itemsEs: ["Excel", "Google Sheets", "Visualización de datos", "Python", "SQL", "PostgreSQL", "Supabase (Auth, RLS)", "Regresión lineal", "Recharts", "Análisis de CSV"] },
   { en: "Payments & integrations", es: "Pagos e integraciones", items: ["Mercado Pago (sandbox)", "Webhooks", "Transactional email (Resend)", "Netlify Forms"] },
   { en: "Operations & commerce", es: "Operaciones y comercio", items: ["Logistics & carrier coordination", "Catalog analysis", "Shopify", "Magento", "CRM & pipeline processes"],
     itemsEs: ["Logística y coordinación con transportistas", "Análisis de catálogo", "Shopify", "Magento", "CRM y procesos de pipeline"] },
@@ -453,8 +454,8 @@ export const focusAreas = [
   },
   {
     key: "data", slugs: ["python-sql-practice", "insurance-analysis", "lotus"],
-    en: { title: "Data analysis", body: "Python and SQL analysis, and dashboards whose figures reconcile with the source. At The DJ Hookup I used data to guide catalog decisions; today I apply the same habit to product metrics, like the per-charge net breakdown in Lotus." },
-    es: { title: "Análisis de datos", body: "Análisis con Python y SQL y paneles cuyas cifras coinciden con la fuente. En The DJ Hookup usé datos para orientar decisiones de catálogo; hoy aplico el mismo hábito a métricas de producto, como el desglose del neto por cobro en Lotus." },
+    en: { title: "Data analysis", body: "Extensive hands-on experience with Excel, Google Sheets and data visualization tools, plus Python and SQL analysis and dashboards whose figures reconcile with the source. At The DJ Hookup I used data to guide catalog decisions; today I apply the same habit to product metrics, like the per-charge net breakdown in Lotus." },
+    es: { title: "Análisis de datos", body: "Amplia experiencia práctica con Excel, Google Sheets y herramientas de visualización de datos, además de análisis con Python y SQL y paneles cuyas cifras coinciden con la fuente. En The DJ Hookup usé datos para orientar decisiones de catálogo; hoy aplico el mismo hábito a métricas de producto, como el desglose del neto por cobro en Lotus." },
   },
   {
     key: "operations", slugs: ["astodev-crm", "ai-prospecting", "job-search-skill"],

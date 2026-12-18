@@ -224,7 +224,7 @@ function personSchema(locale: Locale) {
     address: { "@type": "PostalAddress", addressLocality: "Medellín", addressCountry: "CO" },
     worksFor: { "@type": "Organization", name: "Astodev", url: "https://www.astodev.com" },
     sameAs: [profile.github, profile.linkedin],
-    knowsAbout: ["Web development", "TypeScript", "React", "Next.js", "Python", "SQL", "Data analysis", "E-commerce operations", "Business automation"],
+    knowsAbout: ["Web development", "TypeScript", "React", "Next.js", "Python", "SQL", "Data analysis", "Microsoft Excel", "Google Sheets", "Data visualization", "E-commerce operations", "Business automation"],
   };
 }
 
